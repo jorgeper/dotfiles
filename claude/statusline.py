@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-# Claude Code status line, one line:
+# Claude Code status line:
 #   📂 folder  🌱 branch●  │  🤖 model effort  │  🧠 context %  │  ⏳ usage limits
-import json, subprocess, sys, time
+# One line when it fits the terminal; otherwise it breaks at a │ onto a second line.
+import fcntl, json, os, re, struct, subprocess, sys, termios, time, unicodedata
 
 try:
     d = json.load(sys.stdin)
@@ -100,4 +101,39 @@ for key, v in sorted((d.get("rate_limits") or {}).items(), key=lambda kv: (order
 if limits:
     parts.append("⏳ " + "  ".join(limits))
 
-print(SEP.join(parts))
+
+def term_width():
+    # stdout is a pipe, so ask the controlling terminal, then fall back to $COLUMNS.
+    try:
+        fd = os.open("/dev/tty", os.O_RDONLY | os.O_NOCTTY)
+        try:
+            cols = struct.unpack("HHHH", fcntl.ioctl(fd, termios.TIOCGWINSZ, b"\0" * 8))[1]
+        finally:
+            os.close(fd)
+        if cols:
+            return cols
+    except Exception:
+        pass
+    try:
+        return int(os.environ.get("COLUMNS", ""))
+    except ValueError:
+        return 80
+
+
+def width(s):
+    s = re.sub(r"\033\[[0-9;]*m", "", s)
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in s)
+
+
+# Claude Code indents the status line and truncates with "…" instead of wrapping.
+avail = term_width() - 6
+rows, cur = [], ""
+for part in parts:
+    joined = cur + SEP + part if cur else part
+    if cur and width(joined) > avail:
+        rows.append(cur)
+        cur = part
+    else:
+        cur = joined
+rows.append(cur)
+print("\n".join(rows))

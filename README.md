@@ -281,7 +281,7 @@ The only thing for AI coding agents in this repo is the Claude Code status line 
 
 ### Claude Code status line
 
-`claude/statusline.py` draws one line under Claude Code's prompt:
+`claude/statusline.py` draws a line under Claude Code's prompt. When the terminal is too narrow for it (a long branch name, say), it breaks at a `│` onto a second line instead of being cut off:
 
 ```
 📂 daemon  🌱 main● │ 🤖 Opus 5.5 medium │ 🧠 6% │ ⏳ 5h 12% ↻1h  week 62% ↻Mon
