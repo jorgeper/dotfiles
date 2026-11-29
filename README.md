@@ -22,6 +22,7 @@ My terminal runs on [iTerm2](https://iterm2.com/) with Zsh, [Starship](https://s
 | `ghostty/themes/` | `~/.config/ghostty/themes/` | Custom Ghostty themes — `Gruvbox (Jorge)`, my iTerm2 colors converted |
 | `iterm2/com.googlecode.iterm2.plist` | `~/Library/Preferences/com.googlecode.iterm2.plist` | iTerm2 settings snapshot (copied, not symlinked — see below) |
 | `gruvbox-dark.itermcolors` | — | iTerm2 color preset used by the Default profile |
+| `claude/statusline.py` | `~/.claude/statusline.py` | Claude Code status line — folder, branch, model, context and usage limits (see below) |
 
 ## Zsh setup
 
@@ -244,6 +245,10 @@ ln -sf $(pwd)/nvim/lua/config/lazy.lua ~/.config/nvim/lua/config/lazy.lua
 mkdir -p ~/.config/ghostty "$HOME/Library/Application Support/com.mitchellh.ghostty"
 ln -sf $(pwd)/ghostty/config.ghostty "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 ln -sfn $(pwd)/ghostty/themes ~/.config/ghostty/themes
+
+# Claude Code status line
+mkdir -p ~/.claude
+ln -sf $(pwd)/claude/statusline.py ~/.claude/statusline.py
 ```
 
 For iTerm2, open **Settings → General → Settings**, check **Load settings from a custom folder or URL**, and point it at `$(pwd)/iterm2`.
@@ -272,7 +277,29 @@ Neovim will auto-bootstrap lazy.nvim on first launch — just let it finish inst
 
 ## AI agents
 
-Nothing for AI coding agents lives in this repo. My global agent instructions and skills are in a separate private repo with its own install script, and Claude Code's settings stay local to each machine.
+The only thing for AI coding agents in this repo is the Claude Code status line below. My global agent instructions and skills are in a separate private repo with its own install script, and Claude Code's settings stay local to each machine.
+
+### Claude Code status line
+
+`claude/statusline.py` draws one line under Claude Code's prompt:
+
+```
+📂 daemon  🌱 main● │ 🤖 Opus 5.5 medium │ 🧠 6% │ ⏳ 5h 12% ↻1h  week 62% ↻Mon
+```
+
+- 📂 the folder, 🌱 the git branch (● when there are uncommitted changes, 🌿 worktree inside a git worktree)
+- 🤖 the model and effort level
+- 🧠 how much of the context window the session has used
+- ⏳ the usage limits Claude Code reports (5-hour, week, per-model weeks) and when each resets
+
+Percentages are green below 50%, yellow below 80% and red above. It needs only `python3` and `git`, and the symbols are plain emoji, so no special font. After linking it (step 6), point Claude Code at it in `~/.claude/settings.json`:
+
+```json
+"statusLine": {
+  "type": "command",
+  "command": "python3 ~/.claude/statusline.py"
+}
+```
 
 ## Ghostty
 

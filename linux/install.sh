@@ -80,6 +80,7 @@ link "$LINUX_DIR/zprofile"                    "$HOME/.zprofile"
 link "$REPO_DIR/gitignore_global"             "$HOME/.config/git/ignore"
 link "$REPO_DIR/nvim/init.lua"                "$HOME/.config/nvim/init.lua"
 link "$REPO_DIR/nvim/lua/config/lazy.lua"     "$HOME/.config/nvim/lua/config/lazy.lua"
+link "$REPO_DIR/claude/statusline.py"         "$HOME/.claude/statusline.py"
 
 # --- 6. default shell --------------------------------------------------------
 if [ "$(basename "${SHELL:-}")" != "zsh" ]; then
